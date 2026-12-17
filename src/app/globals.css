@@ -1,49 +1,385 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --ink: #17211b;
+  --muted: #66736b;
+  --line: #d9e1dc;
+  --surface: #ffffff;
+  --background: #f4f7f5;
+  --green: #1f6f50;
+  --green-dark: #15543d;
+  --red: #a43737;
+  --amber: #9a6812;
 }
 
 html {
-  height: 100%;
+  background: var(--background);
 }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
+* {
+  box-sizing: border-box;
 }
 
 body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
+  margin: 0;
+  color: var(--ink);
   background: var(--background);
   font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+main {
+  min-height: 100vh;
+  padding: 48px clamp(20px, 5vw, 72px) 72px;
+}
+
+.site-header,
+.layout,
+.section-heading,
+.request-top,
+.request-meta,
+.actions {
+  display: flex;
+}
+
+.site-header {
+  max-width: 1180px;
+  margin: 0 auto 32px;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: clamp(2.25rem, 5vw, 4.25rem);
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+}
+
+h2 {
+  margin-bottom: 0;
+  font-size: 1.45rem;
+}
+
+.eyebrow {
+  margin-bottom: 8px;
+  color: var(--green);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.role-switch {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.role-switch button {
+  min-height: 44px;
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.role-switch button:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--green-dark);
+  outline-offset: 2px;
+}
+
+.role-switch button.active {
+  color: #fff;
+  background: var(--ink);
+}
+
+.layout {
+  max-width: 1180px;
+  margin: auto;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 12px 36px rgba(23, 33, 27, 0.06);
+}
+
+.create-panel {
+  position: sticky;
+  top: 24px;
+  width: min(390px, 100%);
+  padding: 28px;
+}
+
+.requests-panel {
+  flex: 1;
+  min-width: 0;
+  padding: 28px;
+}
+
+.section-heading {
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.role-pill,
+.status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.role-pill {
+  padding: 7px 10px;
+  color: var(--green-dark);
+  background: #e6f1eb;
+}
+
+form {
+  display: grid;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+label {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.field-hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: var(--red);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+input,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 13px;
+  border: 1px solid #8a978f;
+  border-radius: 8px;
+  color: var(--ink);
+  background: #fbfcfb;
+  font-size: max(1rem, 1em);
+  resize: vertical;
+}
+
+input[aria-invalid="true"],
+textarea[aria-invalid="true"],
+:is(input, textarea):user-invalid {
+  border-color: var(--red);
+  background: #fdf4f4;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--green-dark);
+  outline-offset: 2px;
+  border-color: var(--green);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.primary,
+.actions button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 16px;
+  color: #fff;
+  background: var(--green);
+  font-weight: 700;
+}
+
+.primary {
+  margin-top: 6px;
+}
+
+.primary:hover,
+.actions button:hover {
+  background: var(--green-dark);
+}
+
+.actions button.danger {
+  color: var(--red);
+  border: 1px solid #e2bcbc;
+  background: #fff;
+}
+
+.actions button.danger:hover {
+  background: #fdf4f4;
+}
+
+.role-note,
+.empty {
+  padding: 24px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.message {
+  min-height: 24px;
+  margin: -10px 0 14px;
+  font-size: 0.9rem;
+}
+
+.message-success {
+  padding: 10px 12px;
+  border: 1px solid #b9dac7;
+  border-radius: 8px;
+  color: var(--green-dark);
+  background: #eef7f2;
+}
+
+.message-error {
+  padding: 10px 12px;
+  border: 1px solid #e2bcbc;
+  border-radius: 8px;
+  color: var(--red);
+  background: #fdf4f4;
+}
+
+.message-prefix {
+  font-weight: 700;
+}
+
+.request-list {
+  display: grid;
+  gap: 14px;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+.request-card {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fbfcfb;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+.request-top {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.request-top h3 {
+  margin-bottom: 7px;
+  font-size: 1.08rem;
+}
+
+.request-top p {
+  margin-bottom: 16px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.status {
+  flex-shrink: 0;
+  padding: 6px 9px;
+  color: #4c5b53;
+  background: #edf1ef;
+}
+
+.status-submitted {
+  color: #8a5c12;
+  background: #fff2d7;
+}
+
+.status-approved {
+  color: var(--green-dark);
+  background: #dff1e7;
+}
+
+.status-rejected,
+.status-cancelled {
+  color: var(--red);
+  background: #fae7e7;
+}
+
+.request-meta {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.actions {
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  main {
+    padding: 28px 16px 48px;
+  }
+
+  .site-header,
+  .layout {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .create-panel {
+    position: static;
+    width: 100%;
+  }
+
+  .role-switch {
+    align-self: flex-start;
   }
 }
