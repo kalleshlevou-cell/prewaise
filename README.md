@@ -118,8 +118,9 @@ The corresponding HTTP status codes are:
 ## Design and assumptions
 
 - This is a local demonstration. Requests are stored in memory and reset whenever the server process restarts.
-- The application is not a real authentication system. Role and user identity are supplied through headers for this assignment.
-- The `x-user-id` header identifies the actor. Creators can only modify requests they created.
-- API route handlers validate inputs with Zod. The centralized `getNextStatus` function in `src/lib/request-workflow.ts` owns transition and role rules.
-- The request store delegates state changes to the workflow module, keeping persistence and business rules separate.
+- The application does not implement real authentication. Role and user identity are supplied through `x-user-role` and `x-user-id` headers (which clients can modify) so the local demo runs with zero external infrastructure. In production, actor identity and roles must be derived from a verified server-side session or signed token.
+- The `x-user-id` header identifies the actor. Creators can only view and modify requests they created, whereas Reviewers can view all requests to approve or reject submitted items.
+- API route handlers validate inputs with Zod. The centralized `getNextStatus` function and visibility/ownership guards in `src/lib/request-workflow.ts` own transition and role rules.
+- The request store delegates state changes and read visibility to the workflow module, keeping persistence and business rules separate.
+- `npm test` compiles the TypeScript workflow modules, API route handlers, and test suites into `.test-dist` and runs Node's built-in test runner (`node --test`), supporting Node.js 20.9 and newer without extra test framework dependencies.
 - In a deployed multi-instance environment, the in-memory store would need to be replaced by a shared database.

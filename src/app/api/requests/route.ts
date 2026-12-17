@@ -9,7 +9,8 @@ import { createRequest, listRequests } from "@/lib/request-store";
 import { createRequestSchema } from "@/lib/schemas";
 
 export async function GET(request: NextRequest) {
-  if (!getActor(request)) {
+  const actor = getActor(request);
+  if (!actor) {
     return errorResponse(
       401,
       "UNAUTHORIZED",
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  return NextResponse.json({ requests: listRequests() });
+  return NextResponse.json({ requests: listRequests(actor) });
 }
 
 export async function POST(request: NextRequest) {

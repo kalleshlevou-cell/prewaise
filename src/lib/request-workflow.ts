@@ -104,6 +104,22 @@ export function getNextStatus(
 }
 
 /**
+ * Enforces read visibility rules: Reviewers can view all requests, while Creators
+ * can only view requests they created.
+ */
+export function assertCanViewRequest(
+  request: WorkflowRequest,
+  actor: Actor,
+): void {
+  if (actor.role === "Creator" && request.createdBy !== actor.id) {
+    throw new WorkflowError(
+      "FORBIDDEN",
+      "Creators can only view requests they created.",
+    );
+  }
+}
+
+/**
  * Applies a workflow transition to a request on behalf of an actor, enforcing
  * creator ownership in addition to role and status rules.
  */

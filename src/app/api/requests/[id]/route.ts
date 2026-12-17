@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { errorResponse, getActor, handleWorkflowError } from "@/lib/api";
 import { getRequest } from "@/lib/request-store";
-import { WorkflowError } from "@/lib/request-workflow";
 
 export async function GET(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  if (!getActor(request)) {
+  const actor = getActor(request);
+  if (!actor) {
     return errorResponse(
       401,
       "UNAUTHORIZED",
@@ -17,10 +17,7 @@ export async function GET(
 
   try {
     const { id } = await context.params;
-    const foundRequest = getRequest(id);
-    if (!foundRequest) {
-      throw new WorkflowError("NOT_FOUND", "Request not found.");
-    }
+    const foundRequest = getRequest(id, actor);
     return NextResponse.json({ request: foundRequest });
   } catch (error) {
     return handleWorkflowError(error);

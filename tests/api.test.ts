@@ -279,4 +279,61 @@ describe("Requests API routes", () => {
     assert.equal(notFoundGet.status, 404);
     assert.equal((await notFoundGet.json()).error.code, "NOT_FOUND");
   });
+
+  it("scopes list and detail visibility for Creators while Reviewers see all requests", async () => {
+    const firstCreate = await createRequestHandler(
+      makeJsonRequest("http://localhost/api/requests", {
+        method: "POST",
+        headers: creatorHeaders,
+        body: { title: "Creator 1 Draft", description: "Owned by creator-1" },
+      }),
+    );
+    const { request: firstRequest } = await firstCreate.json();
+
+    const secondCreate = await createRequestHandler(
+      makeJsonRequest("http://localhost/api/requests", {
+        method: "POST",
+        headers: otherCreatorHeaders,
+        body: { title: "Creator 2 Draft", description: "Owned by creator-2" },
+      }),
+    );
+    const { request: secondRequest } = await secondCreate.json();
+
+    const creatorOneList = await listRequestsHandler(
+      makeJsonRequest("http://localhost/api/requests", {
+        headers: creatorHeaders,
+      }),
+    );
+    assert.equal(creatorOneList.status, 200);
+    const creatorOneBody = await creatorOneList.json();
+    assert.equal(creatorOneBody.requests.length, 1);
+    assert.equal(creatorOneBody.requests[0].id, firstRequest.id);
+
+    const creatorTwoList = await listRequestsHandler(
+      makeJsonRequest("http://localhost/api/requests", {
+        headers: otherCreatorHeaders,
+      }),
+    );
+    assert.equal(creatorTwoList.status, 200);
+    const creatorTwoBody = await creatorTwoList.json();
+    assert.equal(creatorTwoBody.requests.length, 1);
+    assert.equal(creatorTwoBody.requests[0].id, secondRequest.id);
+
+    const reviewerList = await listRequestsHandler(
+      makeJsonRequest("http://localhost/api/requests", {
+        headers: reviewerHeaders,
+      }),
+    );
+    assert.equal(reviewerList.status, 200);
+    assert.equal((await reviewerList.json()).requests.length, 2);
+
+    const forbiddenGet = await getRequestHandler(
+      makeJsonRequest(`http://localhost/api/requests/${firstRequest.id}`, {
+        headers: otherCreatorHeaders,
+      }),
+      { params: Promise.resolve({ id: firstRequest.id }) },
+    );
+    assert.equal(forbiddenGet.status, 403);
+    assert.equal((await forbiddenGet.json()).error.code, "FORBIDDEN");
+  });
 });

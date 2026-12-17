@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  assertCanViewRequest,
   getNextStatus,
   type RequestStatus,
   type TransitionAction,
@@ -152,5 +153,23 @@ describe("transitionRequest ownership enforcement", () => {
     assert.equal(updated.status, "Submitted");
     assert.equal(updated.createdBy, "creator-1");
     assert.notEqual(updated.updatedAt, "");
+  });
+});
+
+describe("assertCanViewRequest visibility rules", () => {
+  it("allows Creators to view only their own requests and Reviewers to view all", () => {
+    const request = makeRequest("Draft", "creator-1");
+
+    assert.doesNotThrow(() =>
+      assertCanViewRequest(request, { id: "creator-1", role: "Creator" }),
+    );
+    assert.doesNotThrow(() =>
+      assertCanViewRequest(request, { id: "reviewer-1", role: "Reviewer" }),
+    );
+    assert.throws(
+      () => assertCanViewRequest(request, { id: "creator-2", role: "Creator" }),
+      (error: unknown) =>
+        error instanceof WorkflowError && error.code === "FORBIDDEN",
+    );
   });
 });
